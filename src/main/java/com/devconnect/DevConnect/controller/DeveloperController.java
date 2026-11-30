@@ -1,6 +1,7 @@
 package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,55 +16,56 @@ import java.util.concurrent.atomic.AtomicLong;
 @RequestMapping("/api/v1/developers")
 public class DeveloperController {
 
-    // In Memory Storage
-    // ConcurrentHashMap - Thread safe hashmap - safe for concurrent requests.
-    private final Map<Long, Developer> developers = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
+    /*
+    Constructor Injection
+     */
+    private final DeveloperService developerService;
+
+    public DeveloperController(DeveloperService developerService) {
+        this.developerService = developerService;
+    }
 
 
     @GetMapping
     public List<Developer> getDevelopers() {
-        return new ArrayList<>(developers.values());
+        return developerService.getAllDevelopers();
     }
 
     // Path Variable
     @GetMapping("/{id}")
-    public Developer getDeveloperByID(@PathVariable Long id) {
-        return developers.get(id);
+    public ResponseEntity<Developer> getDeveloperByID(@PathVariable Long id) {
+        Developer developer = developerService.getDeveloperByID(id);
+
+        if(developer == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        return ResponseEntity.ok(developer);
+
     }
 
     @GetMapping("/search")
-    public List<Developer> getDevelopersBySkill(
+    public ResponseEntity<List<Developer>> getDevelopersBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "0") int cpunt
     ) {
 
-        List<Developer> developersWithSkill = new ArrayList<>();
+        return ResponseEntity.ok(developerService.getDevelopersBySkill(skill));
 
-        for(Developer developer : developers.values()) {
-            if (developer.getSkills().contains(skill)) {
-                developersWithSkill.add(developer);
-            }
-        }
-
-        return developersWithSkill;
     }
 
     @PostMapping
     public ResponseEntity<Developer> addDeveloper(@RequestBody Developer developer) {
 
-        //Duplicate Check
-        for(Developer existingDeveloper : developers.values()) {
-            if (existingDeveloper.getEmail().equals(developer.getEmail()) ||
-                    existingDeveloper.getPhoneNumber().equals(developer.getPhoneNumber())) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).build();
-            }
+        Developer newDeveloper = developerService.addDeveloper(developer);
+
+        if(newDeveloper == null)
+        {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
 
-        developer.setId(idCounter.getAndIncrement());
-        developers.put(developer.getId(), developer);
-        return ResponseEntity.status(HttpStatus.CREATED).body(developer);
+        return ResponseEntity.status(HttpStatus.CREATED).body(newDeveloper);
 
     }
 
@@ -77,15 +79,15 @@ public class DeveloperController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
-        if(!developers.containsKey(id)) {
+
+        Developer newDeveloper = developerService.replaceDeveloper(id, developer);
+
+        if(newDeveloper == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
-        developers.remove(id);
-        developer.setId(id);
-        developers.put(id, developer);
+        return ResponseEntity.ok(newDeveloper);
 
-        return ResponseEntity.status(HttpStatus.OK).body(developer);
     }
 
 }
