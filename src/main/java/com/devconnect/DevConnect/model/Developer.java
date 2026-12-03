@@ -1,37 +1,95 @@
 package com.devconnect.DevConnect.model;
 
+import jakarta.persistence.*;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+
+/**
+ * Developer is a JPA entity mapped to the "developers" table.
+ * Hibernate will create/manage this table based on our annotations.
+ */
+@Entity
+@Table(name = "developers")
+//@IdClass(DeveloperId.class)
 public class Developer {
-    private Long id;
+
+//    @EmbeddedId
+//    private DeveloperId developerId;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "developer_id")
+    private Long developerId;
+
+    @Column(name = "name",
+            nullable = false)
     private String name;
+
+    @Column(name = "email",
+            nullable = false,
+            unique = true)
     private String email;
+
+    @Column(name = "phone_number",
+            nullable = false,
+            unique = true)
     private String phoneNumber;
+
+    @Column(name = "bio",
+            nullable = false)
     private String bio;
+
     private String city;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "developer_skills",
+            joinColumns = @JoinColumn(name = "developer_id"))
     private List<String> skills;
+
+    @Column(name = "linkedin_url",
+            unique = true)
     private String linkedInURL;
+
+    @Column(name = "github_url",
+            unique = true)
     private String githubInURL;
     private Double yearsOfExperience;
+
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    public Developer() {
-        createdAt = LocalDateTime.now();
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
-    public Developer(Long id, String name, String email) {
-        this.id = id;
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+
+    public Developer() { // Required by JPA — must have no-arg constructor
+    }
+
+    public Developer(Long developerId, String name, String email) {
+        this.developerId = developerId;
         this.name = name;
         this.email = email;
         this.skills = new ArrayList<>();
         createdAt = LocalDateTime.now();
     }
 
-    public Developer(Long id, String name, String email, String phoneNumber) {
-        this.id = id;
+    public Developer(Long developerId, String name, String email, String phoneNumber) {
+        this.developerId = developerId;
         this.name = name;
         this.email = email;
         this.skills = new ArrayList<>();
@@ -40,12 +98,12 @@ public class Developer {
     }
 
     // ─── Getters and Setters ─────────────────────────────────────
-    public Long getId() {
-        return id;
+    public Long getDeveloperId() {
+        return developerId;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setDeveloperId(Long developerId) {
+        this.developerId = developerId;
     }
 
     public String getName() {
@@ -143,5 +201,13 @@ public class Developer {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

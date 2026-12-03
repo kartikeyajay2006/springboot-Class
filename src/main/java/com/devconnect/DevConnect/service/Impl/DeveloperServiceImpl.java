@@ -59,8 +59,8 @@ public class DeveloperServiceImpl implements DeveloperService {
             }
         }
 
-        newDeveloper.setId(idCounter.getAndIncrement());
-        if(newDeveloper.getId() > 3) {
+        newDeveloper.setDeveloperId(idCounter.getAndIncrement());
+        if(newDeveloper.getDeveloperId() > 3) {
             newDeveloper.addSkill("React");
             newDeveloper.addSkill("Java");
         }
@@ -68,7 +68,7 @@ public class DeveloperServiceImpl implements DeveloperService {
         newDeveloper.addSkill("Python");
         newDeveloper.addSkill("Numpy");
 
-        developerStore.put(newDeveloper.getId(), newDeveloper);
+        developerStore.put(newDeveloper.getDeveloperId(), newDeveloper);
         return newDeveloper;
     }
 
@@ -80,7 +80,7 @@ public class DeveloperServiceImpl implements DeveloperService {
         }
 
         developerStore.remove(developerId);
-        newDeveloper.setId(developerId);
+        newDeveloper.setDeveloperId(developerId);
         developerStore.put(developerId, newDeveloper);
 
         return newDeveloper;
