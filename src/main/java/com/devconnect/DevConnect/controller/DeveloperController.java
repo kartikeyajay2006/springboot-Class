@@ -6,11 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @RestController
 @RequestMapping("/api/v1/developers")
@@ -27,8 +24,14 @@ public class DeveloperController {
 
 
     @GetMapping
-    public List<Developer> getDevelopers() {
-        return developerService.getAllDevelopers();
+    public ResponseEntity<List<Developer>> getAllDevelopers() {
+        List<Developer> allDevelopers = developerService.getAllDevelopers();
+
+        if(allDevelopers == null || allDevelopers.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(allDevelopers);
     }
 
     // Path Variable
@@ -51,8 +54,13 @@ public class DeveloperController {
             @RequestParam(defaultValue = "0") int cpunt
     ) {
 
-        return ResponseEntity.ok(developerService.getDevelopersBySkill(skill));
+        List<Developer> developerWithSkills = developerService.getDevelopersBySkill(skill);
 
+        if(developerWithSkills == null || developerWithSkills.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(developerWithSkills);
     }
 
     @PostMapping
