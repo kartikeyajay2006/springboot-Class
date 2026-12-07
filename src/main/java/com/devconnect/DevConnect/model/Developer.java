@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -45,10 +46,13 @@ public class Developer {
 
     private String city;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "developer_skills",
-            joinColumns = @JoinColumn(name = "developer_id"))
-    private List<String> skills;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "developer_skills", //Join Table Name
+            joinColumns = @JoinColumn(name = "developer_id"), //FK pointing to this(Developer) entity
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
+     )
+    private List<Skill> skills;
 
     @Column(name = "linkedin_url",
             unique = true)
@@ -64,6 +68,11 @@ public class Developer {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    // One to Many with projects
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Project> ownedProjects = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
@@ -130,12 +139,12 @@ public class Developer {
         this.bio = bio;
     }
 
-    public List<String> getSkills() {
+    public List<Skill> getSkills() {
         return skills;
     }
 
     // Is this method safe?
-    public void setSkills(List<String> skills) {
+    public void setSkills(List<Skill> skills) {
         if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
@@ -144,14 +153,14 @@ public class Developer {
 
     }
 
-    public void addSkill(String skill) {
+    public void addSkill(Skill skill) {
         if (skills == null) {
             skills = new ArrayList<>();
         }
         this.skills.add(skill);
     }
 
-    public void addSkills(List<String> skills) {
+    public void addSkills(List<Skill> skills) {
         if (skills == null) {
             this.skills = skills;
         } else {
@@ -209,5 +218,13 @@ public class Developer {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<Project> getOwnedProjects() {
+        return ownedProjects;
+    }
+
+    public void setOwnedProjects(List<Project> ownedProjects) {
+        this.ownedProjects = ownedProjects;
     }
 }
