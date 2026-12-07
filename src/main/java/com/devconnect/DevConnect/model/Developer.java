@@ -74,6 +74,9 @@ public class Developer {
     @JsonIgnore
     private List<Project> ownedProjects = new ArrayList<>();
 
+    @OneToMany(mappedBy = "developer", cascade = CascadeType.ALL)
+    private List<ProjectMember> enrolledProjects = new ArrayList<>();
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -226,5 +229,13 @@ public class Developer {
 
     public void setOwnedProjects(List<Project> ownedProjects) {
         this.ownedProjects = ownedProjects;
+    }
+
+    public List<ProjectMember> getEnrolledProjects() {
+        return enrolledProjects;
+    }
+
+    public void setEnrolledProjects(List<ProjectMember> enrolledProjects) {
+        this.enrolledProjects = enrolledProjects;
     }
 }

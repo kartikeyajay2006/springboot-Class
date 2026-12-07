@@ -3,6 +3,8 @@ package com.devconnect.DevConnect.model;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "projects")
@@ -31,6 +33,9 @@ public class Project {
     @JoinColumn(name = "owner_id", nullable = false)
     private Developer owner;
 
+    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<ProjectMember> members = new ArrayList<>();
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -56,5 +61,13 @@ public class Project {
 
     public void setOwner(Developer owner) {
         this.owner = owner;
+    }
+
+    public List<ProjectMember> getMembers() {
+        return members;
+    }
+
+    public void setMembers(List<ProjectMember> members) {
+        this.members = members;
     }
 }
