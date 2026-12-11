@@ -1,9 +1,12 @@
 package com.devconnect.DevConnect.service.Impl;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -24,17 +27,25 @@ public class DeveloperServiceImpl implements DeveloperService {
 
 
     @Override
+    @Transactional
     public List<Developer> getAllDevelopers() {
         List<Developer> allDevelopers = developerRepository.findAll();
+
+        for(Developer developer : allDevelopers) {
+            System.out.println(developer.getSkills());
+        }
 
         return allDevelopers;
 
     }
 
     @Override
+    @Transactional
     public Developer getDeveloperByID(Long developerId) {
         try {
             Developer developer = developerRepository.getReferenceById(developerId);
+
+            System.out.println(developer.getSkills().size());
 
             return developer;
         } catch (EntityNotFoundException e) {
@@ -52,12 +63,15 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Developer addDeveloper(Developer newDeveloper) {
+    public DeveloperResponseDTO addDeveloper(CreateDeveloperRequestDTO requestDTO) {
         //Duplicate Check
         if(developerRepository.findByEmailOrPhoneNumber(newDeveloper.getEmail(),
                 newDeveloper.getPhoneNumber()).isPresent() ) {
             return null;
         }
+
+        Developer newDeveloper = new Developer();
+        newDeveloper.setName(requestDTO.getName());
 
 
         Developer savedDeveloper = developerRepository.save(newDeveloper);

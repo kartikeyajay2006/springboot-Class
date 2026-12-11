@@ -55,6 +55,11 @@
 			<!-- scope=runtime: needed at runtime, not at compile time -->
 		</dependency>
 
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
 	</dependencies>
 
 	<build>
