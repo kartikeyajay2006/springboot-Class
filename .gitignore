@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local configuration and Python tooling ###
+.env
+.env.*
+!.env.example
+.local/
+__pycache__/
+*.pyc
