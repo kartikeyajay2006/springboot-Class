@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/assets/devconnect-cover.gif" alt="DevConnect: animated connections between developers, skills and projects." width="1200" />
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/devconnect-hero-3d.png" />
+  <img src="docs/assets/devconnect-hero-3d.gif" alt="DevConnect: a floating isometric stack of REST API, service and persistence layers. Group B, Lab 01." width="1200" />
+</picture>
 
 # DevConnect · Group B Lab 01
 
@@ -8,9 +11,9 @@
 
 Spring Boot coursework using request/response DTOs, a service layer and JPA relationships.
 
-[![Java](https://img.shields.io/badge/Java-17-182334?style=flat-square&logo=openjdk&logoColor=C4F863)](pom.xml) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.2-182334?style=flat-square&logo=springboot&logoColor=C4F863)](pom.xml) [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-182334?style=flat-square&logo=postgresql&logoColor=99B4FF)](src/main/resources/application.properties) [![Tests](https://img.shields.io/badge/Tests-18_passing-C4F863?style=flat-square&labelColor=182334)](docs/verification.md)
+[![Java](https://img.shields.io/badge/Java-17-182334?style=flat-square&logo=openjdk&logoColor=C4F863)](pom.xml) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.2-182334?style=flat-square&logo=springboot&logoColor=C4F863)](pom.xml) [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-182334?style=flat-square&logo=postgresql&logoColor=99B4FF)](src/main/resources/application.properties) [![Tests](https://img.shields.io/badge/Tests-18_passing-C4F863?style=flat-square&labelColor=182334)](docs/verification.md) [![HTTP checks](https://img.shields.io/badge/HTTP-57_verified-99B4FF?style=flat-square&labelColor=182334)](docs/verification.md)
 
-[Setup](docs/setup.md) · [API contracts](docs/api.md) · [Postman collection](docs/DevConnect-Lab01.postman_collection.json) · [Verification](docs/verification.md) · [Static cover](docs/assets/devconnect-cover.png)
+[Setup](docs/setup.md) · [3D architecture](#architecture) · [API contracts](docs/api.md) · [Postman collection](docs/DevConnect-Lab01.postman_collection.json) · [Verification](docs/verification.md) · [Static cover](docs/assets/devconnect-hero-3d.png)
 
 </div>
 
@@ -36,6 +39,18 @@ Both modules implement create, list, retrieve by ID, full update, partial update
 
 ## Architecture
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/architecture-3d.png" />
+  <img src="docs/assets/architecture-3d.gif" alt="Animated 3D-style flowchart: API client to controller to service to JPA repository to PostgreSQL. Green arrows show the request; blue arrows return through the same layers. Services map entities into response DTOs." width="1200" />
+</picture>
+
+**Follow the packets:** requests travel left to right in green; responses return through the same layers in blue. The raised blocks show where routing, application logic, mapping and persistence happen. [View the still diagram](docs/assets/architecture-3d.png).
+
+Mapping happens inside transactional services, with Open Session in View disabled. Repositories operate on entities; controllers handle HTTP input/output and delegate the work.
+
+<details>
+<summary><strong>Open the readable Mermaid flowchart</strong></summary>
+
 ```mermaid
 flowchart LR
     Client["API client"] -->|"Request DTO / path / query"| Controller["Controller"]
@@ -51,7 +66,7 @@ flowchart LR
     class Client,Database standard;
 ```
 
-Mapping happens inside transactional services, with Open Session in View disabled. Repositories operate on entities; controllers handle HTTP input/output and delegate the work.
+</details>
 
 <details>
 <summary><strong>View the entity relationships</strong></summary>
@@ -116,6 +131,13 @@ Skill searches are case-insensitive. In the Group B model, projects match throug
 
 ## Checks performed
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/api-walkthrough.png" />
+  <img src="docs/assets/api-walkthrough.gif" alt="Animated API walkthrough: developer creation returns 201, project PATCH returns 200 while preserving omitted fields, and saved records remain available after restart." width="1200" />
+</picture>
+
+An illustrated replay of the verified request patterns. The animation is a visual guide; the actual recorded results are in the [verification report](docs/verification.md). [View the still walkthrough](docs/assets/api-walkthrough.png).
+
 Verified on **13 December 2026 (IST)**:
 
 - **18 automated tests passed** on H2 and again on PostgreSQL, with no failures, errors or skipped tests.
@@ -155,5 +177,7 @@ scripts/verify_api.py    # Packaged API and restart checklist
 Maintained by [@kartikeyajay2006](https://github.com/kartikeyajay2006) · Based on the [Group B classroom starter](https://github.com/ayushsharmasst/DevConnectGroupB)
 
 **Understand the request. Model the relationship. Build the next layer.**
+
+<sub><a href="docs/artwork.md">Artwork, still images and animation sources</a></sub>
 
 </div>
