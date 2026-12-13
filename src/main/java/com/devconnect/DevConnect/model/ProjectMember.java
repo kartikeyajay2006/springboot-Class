@@ -3,6 +3,7 @@ package com.devconnect.DevConnect.model;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(
@@ -34,7 +35,7 @@ public class ProjectMember {
 
     @PrePersist
     protected void onCreate() {
-        this.joinedAt = LocalDateTime.now();
+        this.joinedAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 
 

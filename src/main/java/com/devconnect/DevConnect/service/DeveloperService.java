@@ -1,27 +1,13 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
-import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
-import com.devconnect.DevConnect.model.Developer;
-
+import com.devconnect.DevConnect.dto.developer.*;
 import java.util.List;
-import java.util.Map;
 
 public interface DeveloperService {
-
-    /*
-    Returns all the developers present in the Developer Store
-     */
-    public List<Developer> getAllDevelopers();
-
-    public Developer getDeveloperByID(Long developerId);
-
-    public List<Developer> getDevelopersBySkill(String skill);
-
-    public DeveloperResponseDTO addDeveloper(CreateDeveloperRequestDTO requestDTO);
-
-    public Developer replaceDeveloper(Long developerId, Developer newDeveloper);
-
-    public Developer updateDeveloper(Long developerId, Map<String, Object> updatedValues);
-
+    List<DeveloperResponseDTO> getAllDevelopers();
+    DeveloperResponseDTO getDeveloperByID(Long developerId);
+    List<DeveloperResponseDTO> getDevelopersBySkill(String skill);
+    DeveloperResponseDTO addDeveloper(CreateDeveloperRequestDTO request);
+    DeveloperResponseDTO replaceDeveloper(Long developerId, UpdateDeveloperRequestDTO request);
+    DeveloperResponseDTO updateDeveloper(Long developerId, PatchDeveloperRequestDTO request);
 }
