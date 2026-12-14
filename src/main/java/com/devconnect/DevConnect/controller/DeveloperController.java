@@ -2,6 +2,7 @@ package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.dto.developer.*;
 import com.devconnect.DevConnect.service.DeveloperService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.net.URI;
@@ -33,7 +34,7 @@ public class DeveloperController {
     }
 
     @PostMapping
-    public ResponseEntity<DeveloperResponseDTO> addDeveloper(@RequestBody CreateDeveloperRequestDTO request) {
+    public ResponseEntity<DeveloperResponseDTO> addDeveloper(@Valid @RequestBody CreateDeveloperRequestDTO request) {
         DeveloperResponseDTO response = developerService.addDeveloper(request);
         return ResponseEntity.created(URI.create("/api/v1/developers/" + response.developerId())).body(response);
     }

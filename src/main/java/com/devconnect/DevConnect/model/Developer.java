@@ -39,6 +39,7 @@ public class Developer {
     @Column(name = "github_url", unique = true)
     private String githubInURL;
 
+    @Column(name = "years_of_experience")
     private Double yearsOfExperience;
 
     @Column(name = "created_at", nullable = false, updatable = false)
