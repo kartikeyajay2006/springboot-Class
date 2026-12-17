@@ -2,15 +2,15 @@ package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.dto.developer.DeveloperSummaryDTO;
 import com.devconnect.DevConnect.dto.project.*;
+import com.devconnect.DevConnect.exception.DuplicateResourceException;
+import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.*;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.repository.ProjectRepository;
 import com.devconnect.DevConnect.service.ProjectService;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -84,7 +84,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     private Project findProject(Long id) {
         return projectRepository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Project " + id + " was not found"));
+                new ResourceNotFoundException("Project", "projectId", id));
     }
 
     private Developer findDeveloper(Long id) {
@@ -92,7 +92,7 @@ public class ProjectServiceImpl implements ProjectService {
             throw badRequest("developer ID must be positive");
         }
         return developerRepository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Developer " + id + " was not found"));
+                new ResourceNotFoundException("Developer", "developerId", id));
     }
 
     private void applyRequest(Project project, ProjectRequestDTO request, boolean partial) {
@@ -131,8 +131,7 @@ public class ProjectServiceImpl implements ProjectService {
                 throw badRequest("Each member needs a developerId and a non-null memberRole");
             }
             if (!ids.add(request.getDeveloperId())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "A developer can be enrolled only once in a project");
+                throw new DuplicateResourceException("Project membership", "developerId", request.getDeveloperId());
             }
             developers.add(findDeveloper(request.getDeveloperId()));
         }
@@ -157,8 +156,8 @@ public class ProjectServiceImpl implements ProjectService {
         Long excludedId = project.getProjectId() == null ? 0L : project.getProjectId();
         if (projectRepository.existsByOwnerDeveloperIdAndTitleAndProjectIdNot(
                 project.getOwner().getDeveloperId(), project.getTitle(), excludedId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "This owner already has a project with the same title");
+            throw new DuplicateResourceException("Project", "ownerId/title",
+                    project.getOwner().getDeveloperId() + "/" + project.getTitle());
         }
     }
 

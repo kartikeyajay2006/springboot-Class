@@ -8,6 +8,9 @@ import java.util.List;
 
 public interface DeveloperRepository extends JpaRepository<Developer, Long> {
 
+    boolean existsByEmail(String email);
+    boolean existsByPhoneNumber(String phoneNumber);
+
     boolean existsByEmailIgnoreCaseAndDeveloperIdNot(String email, Long developerId);
     boolean existsByPhoneNumberAndDeveloperIdNot(String phoneNumber, Long developerId);
     boolean existsByLinkedInURLAndDeveloperIdNot(String linkedInURL, Long developerId);

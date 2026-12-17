@@ -1,16 +1,16 @@
 package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.dto.developer.*;
+import com.devconnect.DevConnect.exception.DuplicateResourceException;
+import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.repository.SkillRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -77,7 +77,7 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     private Developer findDeveloper(Long id) {
         return developerRepository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Developer " + id + " was not found"));
+                new ResourceNotFoundException("Developer", "developerId", id));
     }
 
     private void applyRequest(Developer developer, DeveloperRequestDTO request, boolean partial) {
@@ -131,21 +131,26 @@ public class DeveloperServiceImpl implements DeveloperService {
         List<Skill> skills = new ArrayList<>();
         for (Long id : ids) {
             skills.add(skillRepository.findById(id).orElseThrow(() ->
-                    new ResponseStatusException(HttpStatus.NOT_FOUND, "Skill " + id + " was not found")));
+                    new ResourceNotFoundException("Skill", "skillId", id)));
         }
         return skills;
     }
 
     private void checkDuplicates(Developer developer) {
         Long excludedId = developer.getDeveloperId() == null ? 0L : developer.getDeveloperId();
-        if (developerRepository.existsByEmailIgnoreCaseAndDeveloperIdNot(developer.getEmail(), excludedId)
-                || developerRepository.existsByPhoneNumberAndDeveloperIdNot(developer.getPhoneNumber(), excludedId)
-                || (developer.getLinkedInURL() != null && developerRepository
-                    .existsByLinkedInURLAndDeveloperIdNot(developer.getLinkedInURL(), excludedId))
-                || (developer.getGithubInURL() != null && developerRepository
-                    .existsByGithubInURLAndDeveloperIdNot(developer.getGithubInURL(), excludedId))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "A developer with this email, phone number or profile URL already exists");
+        if (developerRepository.existsByEmailIgnoreCaseAndDeveloperIdNot(developer.getEmail(), excludedId)) {
+            throw new DuplicateResourceException("Developer", "email", developer.getEmail());
+        }
+        if (developerRepository.existsByPhoneNumberAndDeveloperIdNot(developer.getPhoneNumber(), excludedId)) {
+            throw new DuplicateResourceException("Developer", "phoneNumber", developer.getPhoneNumber());
+        }
+        if (developer.getLinkedInURL() != null && developerRepository
+                .existsByLinkedInURLAndDeveloperIdNot(developer.getLinkedInURL(), excludedId)) {
+            throw new DuplicateResourceException("Developer", "linkedInUrl", developer.getLinkedInURL());
+        }
+        if (developer.getGithubInURL() != null && developerRepository
+                .existsByGithubInURLAndDeveloperIdNot(developer.getGithubInURL(), excludedId)) {
+            throw new DuplicateResourceException("Developer", "gitHubUrl", developer.getGithubInURL());
         }
     }
 

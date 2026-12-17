@@ -376,4 +376,58 @@ class DevConnectApiTests {
         assertThat(call("GET", "/api/v1/projects/search?skill=Java", null).body().size()).isZero();
         assertThat(call("GET", "/api/v1/projects/search?skill=SQL", null).body().size()).isEqualTo(1);
     }
+
+    @Test
+    void createValidationReportsFieldsAndKeepsOptionalExperienceAndProfileUrls() throws Exception {
+        Result invalid = call("POST", "/api/v1/developers", Map.of());
+        assertThat(invalid.status()).isEqualTo(400);
+        assertThat(invalid.body().get("status").asInt()).isEqualTo(400);
+        assertThat(invalid.body().get("error").asText()).isEqualTo("Bad Request");
+        assertThat(invalid.body().get("path").asText()).isEqualTo("/api/v1/developers");
+        java.time.Instant.parse(invalid.body().get("timestamp").asText());
+        for (String field : List.of("name", "email", "phoneNumber", "bio")) {
+            assertThat(invalid.body().get("errors").has(field)).as(field).isTrue();
+        }
+        assertThat(developers.count()).isZero();
+        Map<String, Object> request = developerBody("Alice", List.of());
+        request.remove("yearsOfExperience");
+        request.put("gitHubUrl", "https://github.com/alice-example");
+        Result valid = call("POST", "/api/v1/developers", request);
+        assertThat(valid.status()).isEqualTo(201);
+        assertThat(valid.body().get("yearsOfExperience").isNull()).isTrue();
+        assertThat(valid.body().get("gitHubUrl").asText()).isEqualTo(request.get("gitHubUrl"));
+    }
+
+    @Test
+    void missingResourcesHaveStructuredErrorsForBothModules() throws Exception {
+        for (String path : List.of("/api/v1/developers/999999", "/api/v1/projects/999999")) {
+            Result missing = call("GET", path, null);
+            assertThat(missing.status()).isEqualTo(404);
+            assertThat(missing.body().get("status").asInt()).isEqualTo(404);
+            assertThat(missing.body().get("error").asText()).isEqualTo("Not Found");
+            assertThat(missing.body().get("message").asText()).contains("999999");
+            assertThat(missing.body().get("path").asText()).isEqualTo(path);
+            java.time.Instant.parse(missing.body().get("timestamp").asText());
+            assertThat(missing.body().has("errors")).isFalse();
+        }
+    }
+
+    @Test
+    void duplicateErrorsAndExistingLabHandlersKeepTheirStatuses() throws Exception {
+        JsonNode alice = createDeveloper("Alice", List.of());
+        assertThat(developers.existsByEmail("alice@example.com")).isTrue();
+        assertThat(developers.existsByPhoneNumber("phone-Alice")).isTrue();
+        Result duplicate = call("POST", "/api/v1/developers", developerBody("Alice", List.of()));
+        assertThat(duplicate.status()).isEqualTo(409);
+        assertThat(duplicate.body().get("error").asText()).isEqualTo("Conflict");
+        assertThat(duplicate.body().get("message").asText()).contains("already exists");
+        Map<String, Object> invalidPatch = new HashMap<>();
+        invalidPatch.put("name", null);
+        Result invalid = call("PATCH", "/api/v1/developers/" + alice.get("developerId").asLong(), invalidPatch);
+        assertThat(invalid.status()).isEqualTo(400);
+        assertThat(invalid.body().get("message").asText()).isEqualTo("name is required");
+        Result unknown = call("PATCH", "/api/v1/developers/" + alice.get("developerId").asLong(), Map.of("developerId", 10));
+        assertThat(unknown.status()).isEqualTo(400);
+        assertThat(unknown.body().get("message").asText()).contains("Invalid JSON");
+    }
 }
