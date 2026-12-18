@@ -1,0 +1,99 @@
+{
+  "baselineUserCommit": "af85f12204098cdf6c6b7fc3f61a0d31c2bd16f8",
+  "lastUpstreamCommit": "3ea9776794e660ffac4ab8aa95eccc9813734730",
+  "sourceCommits": [
+    "3039df879191faca7e376c8a4fbed388683a42df",
+    "1cc56116e1a077db68da0b3a9868c73b83d8abc9",
+    "3ea9776794e660ffac4ab8aa95eccc9813734730"
+  ],
+  "h2MavenSuites": [
+    {
+      "name": "com.devconnect.DevConnect.DevConnectApiTests",
+      "tests": "24",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.devconnect.DevConnect.DevConnectApplicationTests",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.devconnect.DevConnect.GlobalExceptionHandlerTests",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "postgresqlMavenSuites": [
+    {
+      "name": "com.devconnect.DevConnect.DevConnectApiTests",
+      "tests": "24",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.devconnect.DevConnect.DevConnectApplicationTests",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.devconnect.DevConnect.GlobalExceptionHandlerTests",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "legacyPostman": {
+    "requests": {
+      "total": 29,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 44,
+      "pending": 0,
+      "failed": 0
+    },
+    "failures": 0
+  },
+  "legacyLiveApi": {
+    "httpRequests": 57,
+    "assertions": 95,
+    "passed": true,
+    "restartVerified": true
+  },
+  "originalFilePathsRetained": true,
+  "protectedFilesUnchanged": [
+    ".gitignore",
+    "README.md",
+    "docs/DevConnect-Lab01.postman_collection.json",
+    "docs/api.md",
+    "docs/artwork.md",
+    "docs/assets/api-walkthrough.gif",
+    "docs/assets/api-walkthrough.png",
+    "docs/assets/architecture-3d.gif",
+    "docs/assets/architecture-3d.png",
+    "docs/assets/devconnect-cover.gif",
+    "docs/assets/devconnect-cover.png",
+    "docs/assets/devconnect-hero-3d.gif",
+    "docs/assets/devconnect-hero-3d.png",
+    "docs/assets/generate_banner.py",
+    "docs/assets/generate_readme_visuals.py",
+    "docs/sample-skills.sql",
+    "docs/setup.md",
+    "docs/verification-results.json",
+    "docs/verification.md",
+    "pom.xml",
+    "scripts/verify_api.py"
+  ],
+  "originalApiTestsRetained": true
+}

@@ -430,4 +430,77 @@ class DevConnectApiTests {
         assertThat(unknown.status()).isEqualTo(400);
         assertThat(unknown.body().get("message").asText()).contains("Invalid JSON");
     }
+
+    @Test
+    void developerPaginationReturnsCompleteMetadataAndHonorsSorting() throws Exception {
+        createDeveloper("Alice", List.of(javaSkillId));
+        createDeveloper("Bob", List.of(javaSkillId));
+        createDeveloper("Carol", List.of(sqlSkillId));
+        Result first = call("GET", "/api/v1/developers?page=0&size=2&sort=name&order=asc", null);
+        assertThat(first.status()).isEqualTo(200);
+        assertThat(first.body().get("content").size()).isEqualTo(2);
+        assertThat(first.body().get("content").get(0).get("name").asText()).isEqualTo("Alice");
+        assertThat(first.body().get("page").asInt()).isZero();
+        assertThat(first.body().get("size").asInt()).isEqualTo(2);
+        assertThat(first.body().get("totalElements").asLong()).isEqualTo(3);
+        assertThat(first.body().get("totalPages").asLong()).isEqualTo(2);
+        assertThat(first.body().get("first").asBoolean()).isTrue();
+        assertThat(first.body().get("last").asBoolean()).isFalse();
+        Result last = call("GET", "/api/v1/developers?page=1&size=2&sort=name&order=asc", null);
+        assertThat(last.body().get("content").get(0).get("name").asText()).isEqualTo("Carol");
+        assertThat(last.body().get("last").asBoolean()).isTrue();
+        Result descending = call("GET", "/api/v1/developers?page=0&sort=name&order=DESC", null);
+        assertThat(descending.body().get("content").get(0).get("name").asText()).isEqualTo("Carol");
+        assertThat(call("GET", "/api/v1/developers", null).body().isArray()).isTrue();
+    }
+
+    @Test
+    void paginatedSkillSearchUsesRealRelationshipsAndReturnsAnEmptyPageForNoMatch() throws Exception {
+        createDeveloper("Alice", List.of(javaSkillId, sqlSkillId));
+        createDeveloper("Bob", List.of(javaSkillId));
+        createDeveloper("Carol", List.of(sqlSkillId));
+        Result result = call("GET", "/api/v1/developers/search?skill=jAvA&page=0&size=1&sort=name&order=desc", null);
+        assertThat(result.status()).isEqualTo(200);
+        assertThat(result.body().get("content").get(0).get("name").asText()).isEqualTo("Bob");
+        assertThat(result.body().get("totalElements").asLong()).isEqualTo(2);
+        assertThat(result.body().get("totalPages").asLong()).isEqualTo(2);
+        Result empty = call("GET", "/api/v1/developers/search?skill=Rust&page=0", null);
+        assertThat(empty.status()).isEqualTo(200);
+        assertThat(empty.body().get("content").size()).isZero();
+        assertThat(empty.body().get("totalElements").asLong()).isZero();
+        assertThat(empty.body().get("totalPages").asLong()).isZero();
+        assertThat(empty.body().get("first").asBoolean()).isTrue();
+        assertThat(empty.body().get("last").asBoolean()).isTrue();
+        assertThat(call("GET", "/api/v1/developers/search?skill=Java", null).body().isArray()).isTrue();
+    }
+
+    @Test
+    void anyPagingParameterOptsInAndPageSizeUsesTheInstructorBounds() throws Exception {
+        createDeveloper("Alice", List.of(javaSkillId));
+        for (String query : List.of("page=0", "size=1", "sort=name", "order=asc")) {
+            Result result = call("GET", "/api/v1/developers?" + query, null);
+            assertThat(result.status()).as(query).isEqualTo(200);
+            assertThat(result.body().has("content")).as(query).isTrue();
+            assertThat(call("GET", "/api/v1/developers/search?skill=Java&" + query, null)
+                    .body().has("content")).as(query).isTrue();
+        }
+        assertThat(call("GET", "/api/v1/developers?size=1000", null).body().get("size").asInt()).isEqualTo(100);
+        assertThat(call("GET", "/api/v1/developers?size=0", null).body().get("size").asInt()).isEqualTo(20);
+        assertThat(call("GET", "/api/v1/developers?size=-1", null).body().get("size").asInt()).isEqualTo(20);
+        Result beyondLast = call("GET", "/api/v1/developers?page=5&size=1", null);
+        assertThat(beyondLast.status()).isEqualTo(200);
+        assertThat(beyondLast.body().get("content").size()).isZero();
+        assertThat(beyondLast.body().get("totalElements").asLong()).isEqualTo(1);
+    }
+
+    @Test
+    void invalidPaginationAndFrameworkErrorsKeepTheirHttpStatus() throws Exception {
+        for (String query : List.of("page=-1", "page=abc", "size=abc", "sort=skills", "order=sideways")) {
+            assertThat(call("GET", "/api/v1/developers?" + query, null).status()).as(query).isEqualTo(400);
+            assertThat(call("GET", "/api/v1/developers/search?skill=Java&" + query, null).status()).as(query).isEqualTo(400);
+        }
+        assertThat(call("GET", "/api/v1/developers/search?page=0", null).status()).isEqualTo(400);
+        assertThat(call("GET", "/api/v1/developers/not-a-number", null).status()).isEqualTo(400);
+        assertThat(call("DELETE", "/api/v1/developers", null).status()).isEqualTo(405);
+    }
 }
